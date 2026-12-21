@@ -1,0 +1,6 @@
+{
+  "name": "AI Agent Dieudonne w'i Rwamagana",
+  "description": "Personal AI assistant, social media hub, Google workspace, security center, and complete 9-track school built by Dieudonne.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
