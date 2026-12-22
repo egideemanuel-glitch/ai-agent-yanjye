@@ -189,6 +189,9 @@ export const VideoStoryCard: React.FC<{
       audioRef.current.revoke();
       audioRef.current = null;
     }
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+    }
     setVoicePlaying(false);
     setVoiceLoading(false);
   };
@@ -214,6 +217,20 @@ export const VideoStoryCard: React.FC<{
       setVoicePlaying(true);
       await audio.play();
     } catch (err) {
+      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+        try {
+          const utterance = new SpeechSynthesisUtterance(data.narrationScript);
+          utterance.lang = language === 'en' ? 'en-US' : 'rw-RW';
+          utterance.onend = stopVoice;
+          utterance.onerror = stopVoice;
+          setVoiceLoading(false);
+          setVoicePlaying(true);
+          window.speechSynthesis.speak(utterance);
+          return;
+        } catch {
+          // fall through to error notice
+        }
+      }
       stopVoice();
       setNotice(err instanceof Error ? err.message : String(err));
     }

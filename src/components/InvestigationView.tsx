@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import type { Language } from '../types';
 import { MarkdownRenderer } from './MarkdownRenderer';
+import { investigateWithAI } from '../utils/geminiClient';
 
 interface InvestigationViewProps {
   language: Language;
@@ -81,17 +82,7 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
     setSources([]);
 
     try {
-      const res = await fetch('/api/gemini/investigate', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ query: targetQ, language }),
-      });
-
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || 'Investigation failed');
-      }
-
+      const data = await investigateWithAI({ query: targetQ, language });
       setDossierText(data.dossierText);
       setSources(data.sources || []);
     } catch (err) {

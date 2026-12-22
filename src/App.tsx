@@ -754,7 +754,7 @@ export default function App() {
           generatedApp: built,
           isStreaming: false,
           usedGoogleSearch: false,
-          modelUsed: 'gemini-helium',
+          modelUsed: 'gemini-3.5-flash-lite',
         });
       } catch (err) {
         updateAiMessage({

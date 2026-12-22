@@ -174,6 +174,9 @@ export const AgentView: React.FC<AgentViewProps> = ({
       activeAudioRef.current.revoke();
       activeAudioRef.current = null;
     }
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+    }
     setSpeakingId(null);
     setLoadingTtsId(null);
   };
@@ -205,6 +208,22 @@ export const AgentView: React.FC<AgentViewProps> = ({
       setSpeakingId(msg.id);
       await audio.play();
     } catch (err) {
+      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+        try {
+          const clean = msg.content.replace(/```[\s\S]*?```/g, ' ').replace(/[#*_`>~]/g, '').trim();
+          const utterance = new SpeechSynthesisUtterance(clean);
+          utterance.lang = language === 'en' ? 'en-US' : 'rw-RW';
+          utterance.rate = Math.max(0.75, Math.min(1.5, voiceSpeed || 1));
+          utterance.onend = () => stopAudio();
+          utterance.onerror = () => stopAudio();
+          setLoadingTtsId(null);
+          setSpeakingId(msg.id);
+          window.speechSynthesis.speak(utterance);
+          return;
+        } catch {
+          // fall through to error notice
+        }
+      }
       stopAudio();
       const msgText = err instanceof Error ? err.message : String(err);
       setVoiceNotice(
